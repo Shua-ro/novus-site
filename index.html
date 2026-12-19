@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NOVUS lineup | NOVUS Car Company</title>
+<meta name="description" content="Explore the new NOVUS lineup: five editions of the NOVUS GT-1, built with precision engineering and innovative technology.">
+<meta property="og:title" content="The NOVUS lineup">
+<meta property="og:description" content="Five editions. One NOVUS. Explore the new lineup.">
+<meta property="og:image" content="assets/car-gold.webp">
+<meta name="theme-color" content="#05090a">
+<link rel="icon" type="image/png" href="assets/novus-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand" aria-label="NOVUS Car Company, back to top"><img src="assets/novus-logo.png" alt="NOVUS Car Company" width="186" height="64"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#lineup">Lineup</a></li>
+        <li><a href="#editions">Editions</a></li>
+        <li><a href="#technology">Technology</a></li>
+      </ul>
+    </nav>
+    <a href="#inquire" class="btn btn-ghost">Inquire now</a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero / configurator -->
+  <section class="hero" id="lineup" aria-labelledby="hero-title">
+    <div class="bars bars-top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow">The new NOVUS lineup</p>
+        <h1 id="hero-title">Five editions.<br><span>One NOVUS.</span></h1>
+        <p class="lead">The GT-1 comes in five editions, each with its own colour, character and tuning. Pick one to see it.</p>
+
+        <div class="swatches" role="radiogroup" aria-label="Choose an edition" id="swatches"></div>
+
+        <div class="picked">
+          <h2 id="ed-name">GT-1 Solar</h2>
+          <p id="ed-tag" class="muted">Warm gold, built for long, fast days.</p>
+        </div>
+        <dl class="specs" id="specs"></dl>
+        <p class="fine">Figures are illustrative.</p>
+        <div class="cta-row">
+          <a href="#inquire" class="btn btn-primary" id="hero-inquire">Inquire about this edition <span aria-hidden="true">→</span></a>
+          <a href="#editions" class="btn btn-ghost">Compare editions</a>
+        </div>
+      </div>
+
+      <div class="stage" aria-live="polite">
+        <div class="glow" id="glow" aria-hidden="true"></div>
+        <img id="car-a" class="car show" src="assets/car-gold.webp" alt="NOVUS GT-1 Solar in gold" width="1340" height="685">
+        <img id="car-b" class="car" src="assets/car-gold.webp" alt="" aria-hidden="true" width="1340" height="685">
+      </div>
+    </div>
+    <div class="bars bars-bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- Editions -->
+  <section class="section" id="editions" aria-labelledby="editions-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="editions-title">Find your edition</h2>
+        <p class="muted">Same precision-built chassis. Five ways to drive it.</p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- Technology -->
+  <section class="section tech" id="technology" aria-labelledby="tech-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="tech-title">Precision engineering, innovative technology</h2>
+        <p class="muted">What every GT-1 shares, whichever edition you choose.</p>
+      </div>
+      <div class="features">
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34h32M12 34l4-12h16l4 12M18 22l2-6h8l2 6" /><circle cx="15" cy="36" r="4"/><circle cx="33" cy="36" r="4"/></svg>
+          <h3>Sculpted for air</h3>
+          <p>Bonnet vents, a low nose and an active rear wing keep the GT-1 planted at speed and quiet on the motorway.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M26 6 12 28h10l-2 14 16-24H26z"/></svg>
+          <h3>Instant electric power</h3>
+          <p>Twin motors deliver full torque from standstill, and the battery sits low in the floor for a centre of gravity you can feel.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M18 38h12M24 32v6M14 22h6l3-5 4 9 3-4h4"/></svg>
+          <h3>A cockpit that learns</h3>
+          <p>Driver profiles remember your seat, mirrors and drive mode, and route planning picks charging stops for you.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6"/><path d="M24 8v10M24 30v10M8 24h10M30 24h10"/></svg>
+          <h3>Carbon-ceramic brakes</h3>
+          <p>Standard on every edition, with regenerative braking that feeds energy back into the battery as you slow down.</p>
+        </article>
+      </div>
+      <div class="stats">
+        <div><b>5</b><span>editions</span></div>
+        <div><b>2.7 s</b><span>fastest 0–100 km/h</span></div>
+        <div><b>600 km</b><span>longest range</span></div>
+        <div><b>2</b><span>electric motors</span></div>
+      </div>
+      <p class="fine">Figures are illustrative.</p>
+    </div>
+  </section>
+
+  <!-- Inquire -->
+  <section class="section inquire" id="inquire" aria-labelledby="inq-title">
+    <div class="wrap inq-in">
+      <div>
+        <h2 id="inq-title">Inquire now</h2>
+        <p class="muted">Tell us which edition you're interested in and how to reach you. A NOVUS specialist will get in touch to arrange a viewing or test drive.</p>
+        <ul class="ticks">
+          <li>Private viewings at your nearest showroom</li>
+          <li>Test drives on request</li>
+          <li>No obligation</li>
+        </ul>
+      </div>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="f-edition">Edition</label>
+          <select id="f-edition" name="edition"></select>
+        </div>
+        <div class="field">
+          <label for="f-msg">Message <span class="muted">(optional)</span></label>
+          <textarea id="f-msg" name="message" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send inquiry</button>
+        <p class="form-msg" id="form-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="assets/novus-logo.png" alt="NOVUS Car Company" width="140" height="48">
+    <p class="muted">© <span id="year">2026</span> NOVUS Car Company. A concept site; models, figures and prices are illustrative.</p>
+    <a href="#top" class="muted">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
