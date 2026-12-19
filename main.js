@@ -1,95 +1,171 @@
-// NOVUS lineup: edition picker, edition cards and the inquiry form.
-// Link to a specific edition with ?edition=solar (or #solar), e.g. from the banner's button.
+// NOVUS GT-1: the showroom hero (paint picker, colour tour, pointer light), the editions table
+// and the test drive form. Link to an edition with ?edition=ember (from the banner, for example).
 (function () {
   var EDITIONS = [
-    { id: "solar", name: "GT-1 Solar", colour: "Solar Gold", hex: "#e2a622", rgb: "226, 166, 34", img: "car-gold",
-      tag: "Warm gold, built for long, fast days.", power: "620 hp", sprint: "3.1 s", range: "540 km", price: "$148,000" },
-    { id: "ember", name: "GT-1 Ember", colour: "Ember Orange", hex: "#f47c28", rgb: "244, 124, 40", img: "car-orange",
-      tag: "Sharper throttle and a sportier exhaust note.", power: "640 hp", sprint: "3.0 s", range: "520 km", price: "$152,000" },
-    { id: "lunar", name: "GT-1 Lunar", colour: "Lunar Silver", hex: "#9fb4b8", rgb: "170, 196, 200", img: "car-silver",
-      tag: "The grand tourer: softest ride, longest range.", power: "580 hp", sprint: "3.4 s", range: "600 km", price: "$139,000" },
-    { id: "neon", name: "GT-1 Neon", colour: "Neon Pink", hex: "#e83896", rgb: "232, 56, 150", img: "car-pink",
-      tag: "Loud colour, lighter wheels, quicker turn-in.", power: "660 hp", sprint: "2.9 s", range: "500 km", price: "$158,000" },
-    { id: "pulse", name: "GT-1 Pulse", colour: "Pulse Blue", hex: "#3e86fa", rgb: "62, 134, 250", img: "car-blue",
-      tag: "The flagship. Every performance option, as standard.", power: "700 hp", sprint: "2.7 s", range: "480 km", price: "$169,000" }
+    { id: "solar", name: "GT-1 Solar", paint: "Solar Gold", hex: "#e2a622", img: "car-gold",
+      character: "Warm gold, softer springs. Built for long, fast days.", power: "620 hp", sprint: "3.1 s", range: "540 km", price: "$148,000" },
+    { id: "ember", name: "GT-1 Ember", paint: "Ember Orange", hex: "#f47c28", img: "car-orange",
+      character: "Sharper throttle and a louder sound profile.", power: "640 hp", sprint: "3.0 s", range: "520 km", price: "$152,000" },
+    { id: "lunar", name: "GT-1 Lunar", paint: "Lunar Silver", hex: "#a9c2c6", img: "car-silver",
+      character: "The grand tourer. Quietest cabin, longest range.", power: "580 hp", sprint: "3.4 s", range: "600 km", price: "$139,000" },
+    { id: "neon", name: "GT-1 Neon", paint: "Neon Pink", hex: "#e83896", img: "car-pink",
+      character: "Lighter forged wheels and quicker steering.", power: "660 hp", sprint: "2.9 s", range: "500 km", price: "$158,000" },
+    { id: "pulse", name: "GT-1 Pulse", paint: "Pulse Blue", hex: "#3e86fa", img: "car-blue",
+      character: "The flagship, with every performance option as standard.", power: "700 hp", sprint: "2.7 s", range: "480 km", price: "$169,000" }
   ];
+  var TOUR_MS = 5000;
+  var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var current = null, front = "a";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var byId = function (id) { return EDITIONS.filter(function (e) { return e.id === id; })[0]; };
+  var src = function (e) { return "assets/" + e.img + ".webp"; };
+  root.classList.add("js");
 
-  // Swatches
-  $("swatches").innerHTML = EDITIONS.map(function (e) {
-    return '<button class="swatch" role="radio" aria-checked="false" data-id="' + e.id + '" style="--c:' + e.hex + '" aria-label="' + esc(e.colour) + '" title="' + esc(e.colour) + '"></button>';
+  // ---- Build the picker, the table and the form list ----
+  $("paints").innerHTML = EDITIONS.map(function (e) {
+    return '<button type="button" class="paint" role="radio" aria-checked="false" data-id="' + e.id + '" style="--c:' + e.hex + '">' +
+      '<span class="dot" aria-hidden="true"></span>' + esc(e.name.replace("GT-1 ", "")) + '<span class="sr"> (' + esc(e.paint) + ')</span></button>';
   }).join("");
-
-  // Edition cards
-  $("cards").innerHTML = EDITIONS.map(function (e) {
-    return '<article class="card" data-id="' + e.id + '" style="--c:' + e.rgb + '">' +
-      '<div class="pic"><img src="assets/' + e.img + '.webp" alt="' + esc(e.name) + ' in ' + esc(e.colour) + '" loading="lazy" width="1340" height="685"></div>' +
-      '<h3>' + esc(e.name) + '</h3><p>' + esc(e.tag) + '</p>' +
-      '<dl class="meta"><div><dt>Power</dt><dd>' + e.power + '</dd></div><div><dt>0–100</dt><dd>' + e.sprint + '</dd></div><div><dt>From</dt><dd>' + e.price + '</dd></div></dl>' +
-      '<button type="button" data-pick="' + e.id + '">View this edition →</button></article>';
+  $("rows").innerHTML = EDITIONS.map(function (e) {
+    return '<tr data-id="' + e.id + '" style="--c:' + e.hex + '">' +
+      '<td class="ed"><span>' + esc(e.name) + '</span><small>' + esc(e.paint) + '</small></td>' +
+      '<td class="char">' + esc(e.character) + '</td>' +
+      '<td class="num" data-label="Power">' + e.power + '</td><td class="num" data-label="0–100 km/h">' + e.sprint + '</td><td class="num" data-label="Range">' + e.range + '</td><td class="num" data-label="From">' + e.price + '</td>' +
+      '<td class="go"><button type="button" data-show="' + e.id + '">Show in showroom<span class="sr"> (' + esc(e.name) + ')</span></button></td></tr>';
   }).join("");
-
-  // Form edition list
-  $("f-edition").innerHTML = EDITIONS.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name + " · " + e.colour) + "</option>"; }).join("") +
+  $("f-edition").innerHTML = EDITIONS.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name + ", " + e.paint) + "</option>"; }).join("") +
     '<option value="undecided">Not sure yet</option>';
+  EDITIONS.forEach(function (e) { var i = new Image(); i.src = src(e); });
 
-  // Preload the other cars so switching is instant
-  EDITIONS.forEach(function (e) { var i = new Image(); i.src = "assets/" + e.img + ".webp"; });
+  // ---- Selecting an edition ----
+  var current = null, front = "car-a";
+  var sweep = $("sweep"), bars = document.querySelector(".bars");
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-  function select(id, opts) {
-    var e = EDITIONS.filter(function (x) { return x.id === id; })[0] || EDITIONS[0];
-    if (current && current.id === e.id) return;
+  function select(id, how) {
+    var e = byId(id) || EDITIONS[0];
+    if (current === e) return;
+    var first = !current;
     current = e;
-    var show = $(front === "a" ? "car-b" : "car-a"), hide = $(front === "a" ? "car-a" : "car-b");
-    show.src = "assets/" + e.img + ".webp";
-    show.alt = "NOVUS " + e.name + " in " + e.colour; show.removeAttribute("aria-hidden");
-    hide.alt = ""; hide.setAttribute("aria-hidden", "true");
-    show.classList.add("show"); hide.classList.remove("show");
-    front = front === "a" ? "b" : "a";
-    document.documentElement.style.setProperty("--glow", e.rgb);
-    $("ed-name").textContent = e.name;
-    $("ed-tag").textContent = e.tag;
-    $("specs").innerHTML = [["Power", e.power], ["0–100 km/h", e.sprint], ["Range", e.range], ["From", e.price]]
-      .map(function (s) { return "<div><dt>" + s[0] + "</dt><dd>" + s[1] + "</dd></div>"; }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll(".swatch"), function (b) { b.setAttribute("aria-checked", b.dataset.id === e.id ? "true" : "false"); b.tabIndex = b.dataset.id === e.id ? 0 : -1; });
-    Array.prototype.forEach.call(document.querySelectorAll(".card"), function (c) { c.classList.toggle("on", c.dataset.id === e.id); });
+
+    var show = $(front === "car-a" ? "car-b" : "car-a"), hide = $(front);
+    if (first) { show = $("car-a"); hide = $("car-b"); }
+    show.src = src(e); show.alt = "The NOVUS " + e.name + " in " + e.paint.toLowerCase().replace(/^\w+ /, "");
+    show.removeAttribute("aria-hidden"); hide.alt = ""; hide.setAttribute("aria-hidden", "true");
+    show.classList.add("is-on"); if (show !== hide) hide.classList.remove("is-on");
+    front = show.id;
+
+    root.style.setProperty("--paint", e.hex);
+    sweep.style.setProperty("--car", "url(" + src(e) + ")");
+    if (!first && !reduce) { replay(sweep, "go"); replay(bars, "wave"); }
+
+    $("now-name").textContent = e.name;
+    $("now-power").textContent = e.power;
+    $("now-sprint").textContent = e.sprint;
+    $("now-range").textContent = e.range;
+    Array.prototype.forEach.call(document.querySelectorAll(".paint"), function (b) {
+      var on = b.dataset.id === e.id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#rows tr"), function (r) { r.classList.toggle("on", r.dataset.id === e.id); });
     $("f-edition").value = e.id;
-    if (!opts || !opts.keepUrl) { try { history.replaceState(null, "", "?edition=" + e.id + location.hash); } catch (err) {} }
+    if (how === "user") { try { history.replaceState(null, "", "?edition=" + e.id + location.hash); } catch (err) {} }
+    if (tour.on) tour.restart();
   }
 
+  // ---- Colour tour: cycles the paints like the banner until the visitor picks one ----
+  var picker = document.querySelector(".picker");
+  var tour = {
+    on: false, timer: 0, left: TOUR_MS, started: 0, visible: true,
+    start: function () { this.on = true; picker.classList.add("touring"); picker.style.setProperty("--tour", TOUR_MS + "ms"); this.restart(); this.label(); },
+    stop: function () { this.on = false; clearTimeout(this.timer); picker.classList.remove("touring", "paused"); this.label(); },
+    restart: function () { clearTimeout(this.timer); this.left = TOUR_MS; picker.classList.remove("paused"); this.run(); },
+    run: function () {
+      if (!this.on || !this.visible || document.hidden) { picker.classList.add("paused"); return; }
+      picker.classList.remove("paused"); this.started = Date.now();
+      var self = this;
+      this.timer = setTimeout(function () { var i = EDITIONS.indexOf(current); select(EDITIONS[(i + 1) % EDITIONS.length].id, "tour"); }, this.left);
+    },
+    hold: function () { if (!this.on) return; clearTimeout(this.timer); this.left = Math.max(300, this.left - (Date.now() - this.started)); picker.classList.add("paused"); },
+    label: function () { var b = $("autoplay"); b.textContent = this.on ? "Pause colour tour" : "Play colour tour"; b.setAttribute("aria-pressed", this.on ? "false" : "true"); }
+  };
+  $("autoplay").addEventListener("click", function () { tour.on ? tour.stop() : tour.start(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) { tour.visible = en[0].isIntersecting; tour.visible ? (tour.on && tour.run()) : tour.hold(); }, { threshold: .35 }).observe(document.querySelector(".hero"));
+  }
+  document.addEventListener("visibilitychange", function () { document.hidden ? tour.hold() : (tour.on && tour.run()); });
+
+  // ---- Input ----
   document.addEventListener("click", function (ev) {
-    var sw = ev.target.closest(".swatch");
-    if (sw) { select(sw.dataset.id); return; }
-    var pk = ev.target.closest("[data-pick]");
-    if (pk) { select(pk.dataset.pick); $("lineup").scrollIntoView({ behavior: "smooth" }); }
+    var p = ev.target.closest(".paint");
+    if (p) { tour.stop(); select(p.dataset.id, "user"); return; }
+    var s = ev.target.closest("[data-show]");
+    if (s) { tour.stop(); select(s.dataset.show, "user"); document.getElementById("top").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }
   });
-  // Arrow keys move between swatches (radio group behaviour)
-  $("swatches").addEventListener("keydown", function (ev) {
-    if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].indexOf(ev.key) < 0) return;
-    ev.preventDefault();
-    var i = EDITIONS.indexOf(current), d = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1;
-    var n = EDITIONS[(i + d + EDITIONS.length) % EDITIONS.length];
-    select(n.id);
-    document.querySelector('.swatch[data-id="' + n.id + '"]').focus();
+  $("paints").addEventListener("keydown", function (ev) {
+    var k = ev.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0;
+    if (!d) return;
+    ev.preventDefault(); tour.stop();
+    var n = EDITIONS[(EDITIONS.indexOf(current) + d + EDITIONS.length) % EDITIONS.length];
+    select(n.id, "user");
+    document.querySelector('.paint[data-id="' + n.id + '"]').focus();
   });
 
-  // Start on the edition named in the link, if any
-  var params = new URLSearchParams(location.search);
-  var start = params.get("edition") || location.hash.replace("#", "");
-  select(EDITIONS.some(function (e) { return e.id === start; }) ? start : "solar", { keepUrl: !params.get("edition") });
+  // ---- The showroom light leans toward the pointer ----
+  var hero = document.querySelector(".hero");
+  if (!reduce && matchMedia("(pointer: fine)").matches) {
+    var tx = 62, ty = 42, x = 62, y = 42, raf = 0;
+    hero.addEventListener("pointermove", function (ev) {
+      var r = hero.getBoundingClientRect();
+      tx = 46 + ((ev.clientX - r.left) / r.width) * 30;
+      ty = 30 + ((ev.clientY - r.top) / r.height) * 24;
+      if (!raf) raf = requestAnimationFrame(step);
+    });
+    hero.addEventListener("pointerleave", function () { tx = 62; ty = 42; if (!raf) raf = requestAnimationFrame(step); });
+    function step() {
+      x += (tx - x) * .08; y += (ty - y) * .08;
+      root.style.setProperty("--lx", x.toFixed(2) + "%"); root.style.setProperty("--ly", y.toFixed(2) + "%");
+      raf = (Math.abs(tx - x) > .05 || Math.abs(ty - y) > .05) ? requestAnimationFrame(step) : 0;
+    }
+  }
 
-  // Inquiry form: checks the fields; this static site has nowhere to send it yet
+  // ---- Nav turns solid once you leave the showroom ----
+  var nav = document.querySelector(".nav");
+  function onScroll() { nav.classList.toggle("solid", scrollY > 40); }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // ---- Start: requested edition, or the tour ----
+  var asked = new URLSearchParams(location.search).get("edition");
+  select(byId(asked) ? asked : "solar", "start");
+  if (!byId(asked) && !reduce) tour.start(); else tour.label();
+
+  // Lights on once the first car has loaded (or after a second, whichever is first)
+  var lit = false;
+  function lightsOn() {
+    if (lit) return; lit = true;
+    requestAnimationFrame(function () {
+      root.classList.add("lit");
+      if (!reduce) setTimeout(function () { replay(sweep, "go"); replay(bars, "wave"); }, 650);
+    });
+  }
+  var firstCar = $("car-a");
+  if (firstCar.complete) lightsOn(); else { firstCar.addEventListener("load", lightsOn); firstCar.addEventListener("error", lightsOn); }
+  setTimeout(lightsOn, 1200);
+
+  // ---- Test drive form: checks the fields; this static site has nowhere to send it yet ----
   $("form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var name = $("f-name"), email = $("f-email"), msg = $("form-msg"), ok = true;
-    [name, email].forEach(function (f) { var bad = !f.value.trim() || (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value)); f.setAttribute("aria-invalid", bad); if (bad) ok = false; });
+    [name, email].forEach(function (f) {
+      var bad = !f.value.trim() || (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
+      f.setAttribute("aria-invalid", bad); if (bad) ok = false;
+    });
     msg.classList.toggle("err", !ok);
-    if (!ok) { msg.textContent = "Please add your name and a valid email address."; (name.value.trim() ? email : name).focus(); return; }
-    var ed = EDITIONS.filter(function (x) { return x.id === $("f-edition").value; })[0];
-    msg.textContent = "Thanks, " + name.value.trim().split(" ")[0] + ". Your inquiry" + (ed ? " about the " + ed.name : "") + " is ready. (This preview site doesn't send it anywhere yet.)";
+    if (!ok) { msg.textContent = !name.value.trim() ? "Enter your full name." : "Enter an email address like name@example.com."; (name.value.trim() ? email : name).focus(); return; }
+    var e = byId($("f-edition").value);
+    msg.textContent = "Request ready for the " + (e ? e.name : "GT-1") + ". This demo site doesn't send requests yet, so nothing has been submitted.";
     this.reset(); $("f-edition").value = current.id;
+    [name, email].forEach(function (f) { f.removeAttribute("aria-invalid"); });
   });
 
   $("year").textContent = new Date().getFullYear();

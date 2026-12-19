@@ -1,54 +1,44 @@
-# NOVUS lineup site
+# NOVUS GT-1 site
 
-The static landing page for the NOVUS banner's "Explore the lineup" button. It is plain HTML, CSS and JS with no build step.
+The landing page for the NOVUS banner's "Explore the lineup" button. Live at https://novus-site-amber.vercel.app. Plain HTML, CSS and JS, no build step.
 
 ```
 index.html   page
-styles.css   styles
-main.js      edition picker, edition cards, inquiry form
-assets/      cars in five colours (webp) and the logo
+styles.css   styles (design notes at the top)
+main.js      showroom hero, colour tour, editions table, test drive form
+assets/      the car in five paints, three close-ups, the logo
 vercel.json  clean URLs and caching for /assets
 ```
 
-## Run it locally
+## Design
 
-Open `index.html` in a browser, or serve the folder with any static server.
+The page is built around one idea: the showroom from the banner.
 
-## Deploy on Vercel
+- **Hero:** a dark room lit by the car's own paint colour. The light leans slightly toward the pointer. The paints cycle every 5 seconds, like the banner, with a light sweep across the body, until the visitor picks one. A visible control pauses the tour, and it also pauses when the hero is off screen.
+- **Everything else is quiet:** one type family (Archivo), with its expanded width for headings like the badging on the car. Teal is used only for the main action. Editions are compared in a real table, and the shared features are shown with close-ups of the car instead of icons.
+- **Accessibility:** colours are a radio group with arrow-key support, focus is visible, and reduced motion turns off the intro, the tour and the pointer light.
 
-Either:
-
-- **Dashboard:** push this folder to a GitHub repo, then Vercel → Add New → Project → import the repo. Framework preset: **Other**. Leave Build Command and Output Directory empty.
-- **CLI:** from this folder run `npx vercel` (first time, to set up the project) and then `npx vercel --prod`.
-
-## Linking from the banner
-
-The page reads `?edition=` from the URL, so the banner can open it on a specific car:
+## Links into the page
 
 | Link | Opens on |
 | --- | --- |
-| `https://YOUR-SITE.vercel.app/` | Solar (gold) |
-| `?edition=solar` | Solar (gold) |
-| `?edition=ember` | Ember (orange) |
-| `?edition=neon` | Neon (pink) |
-| `?edition=pulse` | Pulse (blue) |
-| `?edition=lunar` | Lunar (silver) |
-| `#inquire` | the inquiry form |
+| `/` | Solar (gold), with the colour tour running |
+| `?edition=solar`, `ember`, `lunar`, `neon`, `pulse` | that edition, tour off |
+| `#editions` | the comparison table |
+| `#test-drive` | the test drive form |
 
-In Animate (AS3), give the "Explore the lineup" button the instance name `btnExplore` and put this on the Actions layer of frame 1:
+## Deploy
 
-```actionscript
-import flash.net.navigateToURL;
-import flash.net.URLRequest;
-import flash.events.MouseEvent;
+From this folder:
 
-btnExplore.buttonMode = true;
-btnExplore.addEventListener(MouseEvent.CLICK, function (e:MouseEvent):void {
-    navigateToURL(new URLRequest("https://YOUR-SITE.vercel.app/"), "_blank");
-});
 ```
+npx vercel --prod
+```
+
+The GitHub repo isn't connected to Vercel yet, so pushes don't deploy on their own. To connect it, give Vercel's GitHub app access to `novus-site`, then run `npx vercel git connect`.
 
 ## Notes
 
-- The edition names, specs and prices are placeholders and are marked as illustrative on the page. Edit them in the `EDITIONS` list at the top of `main.js`.
-- The inquiry form checks its fields but does not send anything yet. To collect inquiries, point it at a form service such as Formspree, or add a Vercel serverless function.
+- Edition names, figures and prices are placeholders, labelled illustrative on the page. Edit them in the `EDITIONS` list at the top of `main.js`.
+- The test drive form checks its fields but sends nothing yet. To receive requests, point it at a form service such as Formspree, or add a Vercel function.
+- The car artwork is 1340 px wide, which limits how large the close-ups can be shown sharply. Higher-resolution renders would let the hero and details go bigger.
