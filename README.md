@@ -14,7 +14,8 @@ vercel.json  clean URLs and caching for /assets
 
 The page is built around one idea: the showroom from the banner.
 
-- **Hero:** a dark room lit by the car's own paint colour. The light leans slightly toward the pointer. The paints cycle every 5 seconds, like the banner, with a light sweep across the body, until the visitor picks one. A visible control pauses the tour, and it also pauses when the hero is off screen.
+- **Hero:** a dark room lit by the car's own paint colour. The light leans slightly toward the pointer. The paints cycle every 5 seconds, like the banner, with a light sweep across the body, until the visitor picks one. A visible control pauses the tour, and it also pauses when the hero is off screen. The paint light is attached to the car, not the page, so it stays under the car at every window size.
+- **Motion:** a new paint rolls in, the specs count to their new figures, and the car leans toward the pointer. Scrolling drives the car off, stretches each heading to the wide cut, slides the table rows in and opens the close-ups like a camera. Scroll-linked parts need a browser with scroll timelines (Chrome, Edge, Brave, Safari 26); elsewhere the page is simply still. Everything is off with reduced motion.
 - **Everything else is quiet:** one type family (Archivo), with its expanded width for headings like the badging on the car. Teal is used only for the main action. Editions are compared in a real table, and the shared features are shown with close-ups of the car instead of icons.
 - **Accessibility:** colours are a radio group with arrow-key support, focus is visible, and reduced motion turns off the intro, the tour and the pointer light.
 

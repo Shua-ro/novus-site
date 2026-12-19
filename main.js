@@ -43,8 +43,20 @@
   var sweep = $("sweep"), bars = document.querySelector(".bars");
   function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
-  function select(id, how) {
-    var e = byId(id) || EDITIONS[0];
+  // Specs count to their new value, so a paint change visibly changes the car's figures
+  function tick(el, to, instant) {
+    var m = /^([\d.]+)(.*)$/.exec(to), from = parseFloat(el.textContent);
+    cancelAnimationFrame(el._t);
+    if (instant || reduce || !m || isNaN(from)) { el.textContent = to; return; }
+    var end = parseFloat(m[1]), dp = (m[1].split(".")[1] || "").length, t0 = performance.now(), dur = 650;
+    (function step() {
+      var k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+      el.textContent = (from + (end - from) * ease).toFixed(dp) + m[2];
+      if (k < 1) el._t = requestAnimationFrame(step); else el.textContent = to;
+    })();
+  }
+
+  function select(id, how) {    var e = byId(id) || EDITIONS[0];
     if (current === e) return;
     var first = !current;
     current = e;
@@ -53,7 +65,7 @@
     if (first) { show = $("car-a"); hide = $("car-b"); }
     show.src = src(e); show.alt = "The NOVUS " + e.name + " in " + e.paint.toLowerCase().replace(/^\w+ /, "");
     show.removeAttribute("aria-hidden"); hide.alt = ""; hide.setAttribute("aria-hidden", "true");
-    show.classList.add("is-on"); if (show !== hide) hide.classList.remove("is-on");
+    show.classList.remove("was-on"); show.classList.add("is-on"); if (show !== hide) { hide.classList.remove("is-on"); hide.classList.add("was-on"); }
     front = show.id;
 
     root.style.setProperty("--paint", e.hex);
@@ -61,9 +73,9 @@
     if (!first && !reduce) { replay(sweep, "go"); replay(bars, "wave"); }
 
     $("now-name").textContent = e.name;
-    $("now-power").textContent = e.power;
-    $("now-sprint").textContent = e.sprint;
-    $("now-range").textContent = e.range;
+    tick($("now-power"), e.power, first);
+    tick($("now-sprint"), e.sprint, first);
+    tick($("now-range"), e.range, first);
     Array.prototype.forEach.call(document.querySelectorAll(".paint"), function (b) {
       var on = b.dataset.id === e.id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
     });
@@ -81,6 +93,7 @@
     stop: function () { this.on = false; clearTimeout(this.timer); picker.classList.remove("touring", "paused"); this.label(); },
     restart: function () { clearTimeout(this.timer); this.left = TOUR_MS; picker.classList.remove("paused"); this.run(); },
     run: function () {
+      clearTimeout(this.timer);
       if (!this.on || !this.visible || document.hidden) { picker.classList.add("paused"); return; }
       picker.classList.remove("paused"); this.started = Date.now();
       var self = this;
@@ -114,17 +127,17 @@
   // ---- The showroom light leans toward the pointer ----
   var hero = document.querySelector(".hero");
   if (!reduce && matchMedia("(pointer: fine)").matches) {
-    var tx = 62, ty = 42, x = 62, y = 42, raf = 0;
+    var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     hero.addEventListener("pointermove", function (ev) {
       var r = hero.getBoundingClientRect();
-      tx = 46 + ((ev.clientX - r.left) / r.width) * 30;
-      ty = 30 + ((ev.clientY - r.top) / r.height) * 24;
+      tx = ((ev.clientX - r.left) / r.width - .5) * 16;
+      ty = ((ev.clientY - r.top) / r.height - .5) * 12;
       if (!raf) raf = requestAnimationFrame(step);
     });
-    hero.addEventListener("pointerleave", function () { tx = 62; ty = 42; if (!raf) raf = requestAnimationFrame(step); });
+    hero.addEventListener("pointerleave", function () { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(step); });
     function step() {
       x += (tx - x) * .08; y += (ty - y) * .08;
-      root.style.setProperty("--lx", x.toFixed(2) + "%"); root.style.setProperty("--ly", y.toFixed(2) + "%");
+      root.style.setProperty("--px", x.toFixed(2) + "%"); root.style.setProperty("--tilt", (x * -.35).toFixed(2)); root.style.setProperty("--py", y.toFixed(2) + "%");
       raf = (Math.abs(tx - x) > .05 || Math.abs(ty - y) > .05) ? requestAnimationFrame(step) : 0;
     }
   }
