@@ -1,217 +1,592 @@
-// NOVUS GT-1: the showroom hero (paint picker, colour tour, pointer light), the editions table
-// and the test drive form. Link to an edition with ?edition=ember (from the banner, for example).
 (function () {
-  var EDITIONS = [
-    { id: "solar", name: "GT-1 Solar", paint: "Solar Gold", hex: "#e2a622", img: "car-gold",
-      character: "Warm gold, softer springs. Built for long, fast days.", power: "620 hp", sprint: "3.1 s", range: "540 km", price: "$148,000" },
-    { id: "ember", name: "GT-1 Ember", paint: "Ember Orange", hex: "#f47c28", img: "car-orange",
-      character: "Sharper throttle and a louder sound profile.", power: "640 hp", sprint: "3.0 s", range: "520 km", price: "$152,000" },
-    { id: "lunar", name: "GT-1 Lunar", paint: "Lunar Silver", hex: "#a9c2c6", img: "car-silver",
-      character: "The grand tourer. Quietest cabin, longest range.", power: "580 hp", sprint: "3.4 s", range: "600 km", price: "$139,000" },
-    { id: "neon", name: "GT-1 Neon", paint: "Neon Pink", hex: "#e83896", img: "car-pink",
-      character: "Lighter forged wheels and quicker steering.", power: "660 hp", sprint: "2.9 s", range: "500 km", price: "$158,000" },
-    { id: "pulse", name: "GT-1 Pulse", paint: "Pulse Blue", hex: "#3e86fa", img: "car-blue",
-      character: "The flagship, with every performance option as standard.", power: "700 hp", sprint: "2.7 s", range: "480 km", price: "$169,000" }
-  ];
-  var TOUR_MS = 5000;
-  var root = document.documentElement;
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var byId = function (id) { return EDITIONS.filter(function (e) { return e.id === id; })[0]; };
-  var src = function (e) { return "assets/" + e.img + ".webp"; };
-  root.classList.add("js");
+  "use strict";
 
-  // ---- Build the picker, the table and the form list ----
-  $("paints").innerHTML = EDITIONS.map(function (e) {
-    return '<button type="button" class="paint" role="radio" aria-checked="false" data-id="' + e.id + '" style="--c:' + e.hex + '">' +
-      '<span class="dot" aria-hidden="true"></span>' + esc(e.name.replace("GT-1 ", "")) + '<span class="sr"> (' + esc(e.paint) + ')</span></button>';
-  }).join("");
-  // Each figure: the real value for screen readers, and a visual copy that can count up
-  function num(label, v) { return '<td class="num" data-label="' + label + '"><span class="sr">' + v + '</span><span class="fig" aria-hidden="true" data-to="' + v + '">' + v + '</span></td>'; }
-  $("rows").innerHTML = EDITIONS.map(function (e) {
-    return '<tr data-id="' + e.id + '" style="--c:' + e.hex + '">' +
-      '<td class="ed"><span>' + esc(e.name) + '</span><small>' + esc(e.paint) + '</small></td>' +
-      '<td class="char">' + esc(e.character) + '</td>' +
-      num("Power", e.power) + num("0–100 km/h", e.sprint) + num("Range", e.range) + num("From", e.price) +
-      '<td class="go"><button type="button" data-show="' + e.id + '">Show in showroom<span class="sr"> (' + esc(e.name) + ')</span></button></td></tr>';
-  }).join("");
-  $("f-edition").innerHTML = EDITIONS.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name + ", " + e.paint) + "</option>"; }).join("") +
-    '<option value="undecided">Not sure yet</option>';
-  EDITIONS.forEach(function (e) { var i = new Image(); i.src = src(e); });
-
-  // ---- Selecting an edition ----
-  var current = null, front = "car-a";
-  var sweep = $("sweep"), bars = document.querySelector(".bars");
-  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-
-  // Specs count to their new value, so a paint change visibly changes the car's figures
-  function tick(el, to, instant) {
-    var m = /^([\d.]+)(.*)$/.exec(to), from = parseFloat(el.textContent);
-    cancelAnimationFrame(el._t);
-    if (instant || reduce || !m || isNaN(from)) { el.textContent = to; return; }
-    var end = parseFloat(m[1]), dp = (m[1].split(".")[1] || "").length, t0 = performance.now(), dur = 650;
-    (function step() {
-      var k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
-      el.textContent = (from + (end - from) * ease).toFixed(dp) + m[2];
-      if (k < 1) el._t = requestAnimationFrame(step); else el.textContent = to;
-    })();
-  }
-
-  function select(id, how) {    var e = byId(id) || EDITIONS[0];
-    if (current === e) return;
-    var first = !current;
-    current = e;
-
-    var show = $(front === "car-a" ? "car-b" : "car-a"), hide = $(front);
-    if (first) { show = $("car-a"); hide = $("car-b"); }
-    show.src = src(e); show.alt = "The NOVUS " + e.name + " in " + e.paint.toLowerCase().replace(/^\w+ /, "");
-    show.removeAttribute("aria-hidden"); hide.alt = ""; hide.setAttribute("aria-hidden", "true");
-    show.classList.remove("was-on"); show.classList.add("is-on"); if (show !== hide) { hide.classList.remove("is-on"); hide.classList.add("was-on"); }
-    front = show.id;
-
-    root.style.setProperty("--paint", e.hex);
-    sweep.style.setProperty("--car", "url(" + src(e) + ")");
-    if (!first && !reduce) { replay(sweep, "go"); replay(bars, "wave"); }
-
-    $("now-name").textContent = e.name;
-    tick($("now-power"), e.power, first);
-    tick($("now-sprint"), e.sprint, first);
-    tick($("now-range"), e.range, first);
-    Array.prototype.forEach.call(document.querySelectorAll(".paint"), function (b) {
-      var on = b.dataset.id === e.id; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1;
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#rows tr"), function (r) { r.classList.toggle("on", r.dataset.id === e.id); });
-    $("f-edition").value = e.id;
-    if (how === "user") { try { history.replaceState(null, "", "?edition=" + e.id + location.hash); } catch (err) {} }
-    if (tour.on) tour.restart();
-  }
-
-  // ---- Colour tour: cycles the paints like the banner until the visitor picks one ----
-  var picker = document.querySelector(".picker");
-  var tour = {
-    on: false, timer: 0, left: TOUR_MS, started: 0, visible: true,
-    start: function () { this.on = true; picker.classList.add("touring"); picker.style.setProperty("--tour", TOUR_MS + "ms"); this.restart(); this.label(); },
-    stop: function () { this.on = false; clearTimeout(this.timer); picker.classList.remove("touring", "paused"); this.label(); },
-    restart: function () { clearTimeout(this.timer); this.left = TOUR_MS; picker.classList.remove("paused"); this.run(); },
-    run: function () {
-      clearTimeout(this.timer);
-      if (!this.on || !this.visible || document.hidden) { picker.classList.add("paused"); return; }
-      picker.classList.remove("paused"); this.started = Date.now();
-      var self = this;
-      this.timer = setTimeout(function () { var i = EDITIONS.indexOf(current); select(EDITIONS[(i + 1) % EDITIONS.length].id, "tour"); }, this.left);
+  // Data
+  const EDITIONS = [
+    {
+      id: "solar",
+      name: "GT-1 Solar",
+      paint: "Solar Gold",
+      colour: "#e2a622",
+      image: "car-gold",
+      character: "Warm gold, softer springs. Built for long, fast days.",
+      power: "620 hp",
+      sprint: "3.1 s",
+      range: "540 km",
+      price: "$148,000"
     },
-    hold: function () { if (!this.on) return; clearTimeout(this.timer); this.left = Math.max(300, this.left - (Date.now() - this.started)); picker.classList.add("paused"); },
-    label: function () { var b = $("autoplay"); b.textContent = this.on ? "Pause colour tour" : "Play colour tour"; b.setAttribute("aria-pressed", this.on ? "false" : "true"); }
-  };
-  $("autoplay").addEventListener("click", function () { tour.on ? tour.stop() : tour.start(); });
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { tour.visible = en[0].isIntersecting; tour.visible ? (tour.on && tour.run()) : tour.hold(); }, { threshold: .35 }).observe(document.querySelector(".hero"));
+    {
+      id: "ember",
+      name: "GT-1 Ember",
+      paint: "Ember Orange",
+      colour: "#f47c28",
+      image: "car-orange",
+      character: "Sharper throttle and a louder sound profile.",
+      power: "640 hp",
+      sprint: "3.0 s",
+      range: "520 km",
+      price: "$152,000"
+    },
+    {
+      id: "lunar",
+      name: "GT-1 Lunar",
+      paint: "Lunar Silver",
+      colour: "#a9c2c6",
+      image: "car-silver",
+      character: "The grand tourer. Quietest cabin, longest range.",
+      power: "580 hp",
+      sprint: "3.4 s",
+      range: "600 km",
+      price: "$139,000"
+    },
+    {
+      id: "neon",
+      name: "GT-1 Neon",
+      paint: "Neon Pink",
+      colour: "#e83896",
+      image: "car-pink",
+      character: "Lighter forged wheels and quicker steering.",
+      power: "660 hp",
+      sprint: "2.9 s",
+      range: "500 km",
+      price: "$158,000"
+    },
+    {
+      id: "pulse",
+      name: "GT-1 Pulse",
+      paint: "Pulse Blue",
+      colour: "#3e86fa",
+      image: "car-blue",
+      character: "The flagship, with every performance option as standard.",
+      power: "700 hp",
+      sprint: "2.7 s",
+      range: "480 km",
+      price: "$169,000"
+    }
+  ];
+
+  const COLOUR_TOUR_DELAY_MS = 5000;
+
+  const SPEC_COUNT_DURATION_MS = 650;
+  const TABLE_COUNT_DURATION_MS = 1100;
+
+  // Helpers
+  const page = document.documentElement;
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getById(id) {
+    return document.getElementById(id);
   }
-  document.addEventListener("visibilitychange", function () { document.hidden ? tour.hold() : (tour.on && tour.run()); });
 
-  // ---- Input ----
-  document.addEventListener("click", function (ev) {
-    var p = ev.target.closest(".paint");
-    if (p) { tour.stop(); select(p.dataset.id, "user"); return; }
-    var s = ev.target.closest("[data-show]");
-    if (s) { tour.stop(); select(s.dataset.show, "user"); document.getElementById("top").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }
-  });
-  $("paints").addEventListener("keydown", function (ev) {
-    var k = ev.key, d = (k === "ArrowRight" || k === "ArrowDown") ? 1 : (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 0;
-    if (!d) return;
-    ev.preventDefault(); tour.stop();
-    var n = EDITIONS[(EDITIONS.indexOf(current) + d + EDITIONS.length) % EDITIONS.length];
-    select(n.id, "user");
-    document.querySelector('.paint[data-id="' + n.id + '"]').focus();
-  });
-
-  // ---- The showroom light leans toward the pointer ----
-  var hero = document.querySelector(".hero");
-  if (!reduce && matchMedia("(pointer: fine)").matches) {
-    var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    hero.addEventListener("pointermove", function (ev) {
-      var r = hero.getBoundingClientRect();
-      tx = ((ev.clientX - r.left) / r.width - .5) * 16;
-      ty = ((ev.clientY - r.top) / r.height - .5) * 12;
-      if (!raf) raf = requestAnimationFrame(step);
+  function escapeHtml(text) {
+    const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(text).replace(/[&<>"']/g, function (character) {
+      return replacements[character];
     });
-    hero.addEventListener("pointerleave", function () { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(step); });
-    function step() {
-      x += (tx - x) * .08; y += (ty - y) * .08;
-      root.style.setProperty("--px", x.toFixed(2) + "%"); root.style.setProperty("--tilt", (x * -.35).toFixed(2)); root.style.setProperty("--py", y.toFixed(2) + "%");
-      raf = (Math.abs(tx - x) > .05 || Math.abs(ty - y) > .05) ? requestAnimationFrame(step) : 0;
+  }
+
+  function findEdition(editionId) {
+    return EDITIONS.find(function (edition) {
+      return edition.id === editionId;
+    });
+  }
+
+  function carImagePath(edition) {
+    return "assets/" + edition.image + ".webp";
+  }
+
+  function restartAnimation(element, className) {
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+  }
+
+  page.classList.add("js");
+
+  // Counting numbers
+  function parseFigure(text) {
+    const match = /^(\D*)([\d,.]+)(.*)$/.exec(text);
+    if (!match) {
+      return null;
+    }
+    const digits = match[2].replace(/,/g, "");
+    return {
+      prefix: match[1],
+      value: parseFloat(digits),
+      decimals: (digits.split(".")[1] || "").length,
+      usesCommas: match[2].includes(","),
+      suffix: match[3]
+    };
+  }
+
+  function formatFigure(figure, value) {
+    let number = value.toFixed(figure.decimals);
+    if (figure.usesCommas) {
+      number = Number(number).toLocaleString("en-US");
+    }
+    return figure.prefix + number + figure.suffix;
+  }
+
+  function countTo(element, startValue, finalText, durationMs) {
+    const figure = parseFigure(finalText);
+    cancelAnimationFrame(element.countingFrame);
+
+    if (!figure || isNaN(startValue)) {
+      element.textContent = finalText;
+      return;
+    }
+
+    const startTime = performance.now();
+
+    function drawFrame() {
+      const progress = Math.min(1, (performance.now() - startTime) / durationMs);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+      if (progress < 1) {
+        element.textContent = formatFigure(figure, startValue + (figure.value - startValue) * easedProgress);
+        element.countingFrame = requestAnimationFrame(drawFrame);
+      } else {
+        element.textContent = finalText;
+      }
+    }
+
+    drawFrame();
+  }
+
+  function zeroVersionOf(text) {
+    const figure = parseFigure(text);
+    return figure ? formatFigure(figure, 0) : text;
+  }
+
+  // Build the page from the data
+  getById("paints").innerHTML = EDITIONS.map(function (edition) {
+    const shortName = edition.name.replace("GT-1 ", "");
+    return (
+      '<button type="button" class="paint" role="radio" aria-checked="false"' +
+      ' data-id="' + edition.id + '" style="--c:' + edition.colour + '">' +
+        '<span class="dot" aria-hidden="true"></span>' +
+        escapeHtml(shortName) +
+        '<span class="sr"> (' + escapeHtml(edition.paint) + ")</span>" +
+      "</button>"
+    );
+  }).join("");
+
+  function tableNumberCell(label, value) {
+    return (
+      '<td class="num" data-label="' + label + '">' +
+        '<span class="sr">' + value + "</span>" +
+        '<span class="fig" aria-hidden="true" data-to="' + value + '">' + value + "</span>" +
+      "</td>"
+    );
+  }
+
+  getById("rows").innerHTML = EDITIONS.map(function (edition) {
+    return (
+      '<tr data-id="' + edition.id + '" style="--c:' + edition.colour + '">' +
+        '<td class="ed"><span>' + escapeHtml(edition.name) + "</span><small>" + escapeHtml(edition.paint) + "</small></td>" +
+        '<td class="char">' + escapeHtml(edition.character) + "</td>" +
+        tableNumberCell("Power", edition.power) +
+        tableNumberCell("0–100 km/h", edition.sprint) +
+        tableNumberCell("Range", edition.range) +
+        tableNumberCell("From", edition.price) +
+        '<td class="go">' +
+          '<button type="button" data-show="' + edition.id + '">' +
+            'Show in showroom<span class="sr"> (' + escapeHtml(edition.name) + ")</span>" +
+          "</button>" +
+        "</td>" +
+      "</tr>"
+    );
+  }).join("");
+
+  getById("f-edition").innerHTML =
+    EDITIONS.map(function (edition) {
+      return '<option value="' + edition.id + '">' + escapeHtml(edition.name + ", " + edition.paint) + "</option>";
+    }).join("") +
+    '<option value="undecided">Not sure yet</option>';
+
+  EDITIONS.forEach(function (edition) {
+    const picture = new Image();
+    picture.src = carImagePath(edition);
+  });
+
+  // Showroom
+  const carPictureA = getById("car-a");
+  const carPictureB = getById("car-b");
+  const lightSweep = getById("sweep");
+  const glowBars = document.querySelector(".bars");
+
+  let currentEdition = null;
+  let visibleCarPicture = carPictureA;
+
+  function showEdition(editionId, reason) {
+    const edition = findEdition(editionId) || EDITIONS[0];
+    if (edition === currentEdition) {
+      return;
+    }
+    const isFirstEdition = currentEdition === null;
+    currentEdition = edition;
+
+    let incoming = visibleCarPicture === carPictureA ? carPictureB : carPictureA;
+    let outgoing = visibleCarPicture;
+    if (isFirstEdition) {
+      incoming = carPictureA;
+      outgoing = carPictureB;
+    }
+
+    incoming.src = carImagePath(edition);
+    incoming.alt = "The NOVUS " + edition.name + " in " + edition.paint.toLowerCase().replace(/^\w+ /, "");
+    incoming.removeAttribute("aria-hidden");
+    incoming.classList.remove("was-on");
+    incoming.classList.add("is-on");
+
+    outgoing.alt = "";
+    outgoing.setAttribute("aria-hidden", "true");
+    if (outgoing !== incoming) {
+      outgoing.classList.remove("is-on");
+      outgoing.classList.add("was-on");
+    }
+    visibleCarPicture = incoming;
+
+    page.style.setProperty("--paint", edition.colour);
+
+    lightSweep.style.setProperty("--car", "url(" + carImagePath(edition) + ")");
+    if (!isFirstEdition && !prefersReducedMotion) {
+      restartAnimation(lightSweep, "go");
+      restartAnimation(glowBars, "wave");
+    }
+
+    getById("now-name").textContent = edition.name;
+    updateSpec(getById("now-power"), edition.power, isFirstEdition);
+    updateSpec(getById("now-sprint"), edition.sprint, isFirstEdition);
+    updateSpec(getById("now-range"), edition.range, isFirstEdition);
+
+    document.querySelectorAll(".paint").forEach(function (paintButton) {
+      const isChosen = paintButton.dataset.id === edition.id;
+      paintButton.setAttribute("aria-checked", isChosen);
+      paintButton.tabIndex = isChosen ? 0 : -1;
+    });
+
+    document.querySelectorAll("#rows tr").forEach(function (row) {
+      row.classList.toggle("on", row.dataset.id === edition.id);
+    });
+    getById("f-edition").value = edition.id;
+
+    if (reason === "user") {
+      try {
+        history.replaceState(null, "", "?edition=" + edition.id + location.hash);
+      } catch (error) {}
+    }
+
+    if (colourTour.isOn) {
+      restartColourTour();
     }
   }
 
-  // ---- Nav turns solid once you leave the showroom ----
-  var nav = document.querySelector(".nav");
-  function onScroll() { nav.classList.toggle("solid", scrollY > 40); }
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  // ---- Start: requested edition, or the tour ----
-  var asked = new URLSearchParams(location.search).get("edition");
-  select(byId(asked) ? asked : "solar", "start");
-  if (!byId(asked) && !reduce) tour.start(); else tour.label();
-
-  // Lights on once the first car has loaded (or after a second, whichever is first)
-  var lit = false;
-  function lightsOn() {
-    if (lit) return; lit = true;
-    requestAnimationFrame(function () {
-      root.classList.add("lit");
-      if (!reduce) setTimeout(function () { replay(sweep, "go"); replay(bars, "wave"); }, 650);
-    });
-  }
-  var firstCar = $("car-a");
-  if (firstCar.complete) lightsOn(); else { firstCar.addEventListener("load", lightsOn); firstCar.addEventListener("error", lightsOn); }
-  setTimeout(lightsOn, 1200);
-
-  // ---- Table figures count up from zero as each row scrolls into view ----
-  function countUp(el, delay) {
-    var m = /^(\D*)([\d,.]+)(.*)$/.exec(el.dataset.to);
-    if (!m) return;
-    var raw = m[2].replace(/,/g, ""), end = parseFloat(raw), dp = (raw.split(".")[1] || "").length, comma = m[2].indexOf(",") > -1;
-    var fmt = function (n) { var t = n.toFixed(dp); return m[1] + (comma ? Number(t).toLocaleString("en-US") : t) + m[3]; };
-    el.textContent = fmt(0);
-    setTimeout(function () {
-      var t0 = performance.now(), dur = 1100;
-      (function step() {
-        var k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
-        el.textContent = k < 1 ? fmt(end * ease) : el.dataset.to;
-        if (k < 1) requestAnimationFrame(step);
-      })();
-    }, delay);
-  }
-  if (!reduce && "IntersectionObserver" in window) {
-    var rowsSeen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        rowsSeen.unobserve(en.target);
-        Array.prototype.forEach.call(en.target.querySelectorAll(".fig"), function (f, i) { countUp(f, 150 + i * 90); });
-      });
-    }, { threshold: .6 });
-    Array.prototype.forEach.call(document.querySelectorAll("#rows tr"), function (r) {
-      Array.prototype.forEach.call(r.querySelectorAll(".fig"), function (f) { f.textContent = f.dataset.to.replace(/[\d,.]+/, function (n) { return (0).toFixed((n.split(".")[1] || "").length); }); });
-      rowsSeen.observe(r);
-    });
+  function updateSpec(element, newText, showInstantly) {
+    if (showInstantly || prefersReducedMotion) {
+      element.textContent = newText;
+      return;
+    }
+    countTo(element, parseFloat(element.textContent), newText, SPEC_COUNT_DURATION_MS);
   }
 
-  // ---- Test drive form: checks the fields; this static site has nowhere to send it yet ----
-  $("form").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var name = $("f-name"), email = $("f-email"), msg = $("form-msg"), ok = true;
-    [name, email].forEach(function (f) {
-      var bad = !f.value.trim() || (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value.trim()));
-      f.setAttribute("aria-invalid", bad); if (bad) ok = false;
-    });
-    msg.classList.toggle("err", !ok);
-    if (!ok) { msg.textContent = !name.value.trim() ? "Enter your full name." : "Enter an email address like name@example.com."; (name.value.trim() ? email : name).focus(); return; }
-    var e = byId($("f-edition").value);
-    msg.textContent = "Request ready for the " + (e ? e.name : "GT-1") + ". This demo site doesn't send requests yet, so nothing has been submitted.";
-    this.reset(); $("f-edition").value = current.id;
-    [name, email].forEach(function (f) { f.removeAttribute("aria-invalid"); });
+  // Colour tour
+  const picker = document.querySelector(".picker");
+  const tourButton = getById("autoplay");
+
+  const colourTour = {
+    isOn: false,
+    timerId: 0,
+    timeLeftMs: COLOUR_TOUR_DELAY_MS,
+    countdownStartedAt: 0,
+    showroomIsVisible: true
+  };
+
+  function startColourTour() {
+    colourTour.isOn = true;
+    picker.classList.add("touring");
+    picker.style.setProperty("--tour", COLOUR_TOUR_DELAY_MS + "ms");
+    restartColourTour();
+    updateTourButton();
+  }
+
+  function stopColourTour() {
+    colourTour.isOn = false;
+    clearTimeout(colourTour.timerId);
+    picker.classList.remove("touring", "paused");
+    updateTourButton();
+  }
+
+  function restartColourTour() {
+    colourTour.timeLeftMs = COLOUR_TOUR_DELAY_MS;
+    picker.classList.remove("paused");
+    continueColourTour();
+  }
+
+  function continueColourTour() {
+    clearTimeout(colourTour.timerId);
+
+    const canRun = colourTour.isOn && colourTour.showroomIsVisible && !document.hidden;
+    if (!canRun) {
+      picker.classList.add("paused");
+      return;
+    }
+
+    picker.classList.remove("paused");
+    colourTour.countdownStartedAt = Date.now();
+    colourTour.timerId = setTimeout(showNextEdition, colourTour.timeLeftMs);
+  }
+
+  function pauseColourTour() {
+    if (!colourTour.isOn) {
+      return;
+    }
+    clearTimeout(colourTour.timerId);
+    const timeAlreadyShown = Date.now() - colourTour.countdownStartedAt;
+    colourTour.timeLeftMs = Math.max(300, colourTour.timeLeftMs - timeAlreadyShown);
+    picker.classList.add("paused");
+  }
+
+  function showNextEdition() {
+    const nextIndex = (EDITIONS.indexOf(currentEdition) + 1) % EDITIONS.length;
+    showEdition(EDITIONS[nextIndex].id, "tour");
+  }
+
+  function updateTourButton() {
+    tourButton.textContent = colourTour.isOn ? "Pause colour tour" : "Play colour tour";
+    tourButton.setAttribute("aria-pressed", colourTour.isOn ? "false" : "true");
+  }
+
+  tourButton.addEventListener("click", function () {
+    if (colourTour.isOn) {
+      stopColourTour();
+    } else {
+      startColourTour();
+    }
   });
 
-  $("year").textContent = new Date().getFullYear();
+  if ("IntersectionObserver" in window) {
+    const showroomWatcher = new IntersectionObserver(function (entries) {
+      colourTour.showroomIsVisible = entries[0].isIntersecting;
+      if (!colourTour.showroomIsVisible) {
+        pauseColourTour();
+      } else if (colourTour.isOn) {
+        continueColourTour();
+      }
+    }, { threshold: 0.35 });
+    showroomWatcher.observe(document.querySelector(".hero"));
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      pauseColourTour();
+    } else if (colourTour.isOn) {
+      continueColourTour();
+    }
+  });
+
+  // Clicks and keys
+  document.addEventListener("click", function (event) {
+    const paintButton = event.target.closest(".paint");
+    if (paintButton) {
+      stopColourTour();
+      showEdition(paintButton.dataset.id, "user");
+      return;
+    }
+
+    const showButton = event.target.closest("[data-show]");
+    if (showButton) {
+      stopColourTour();
+      showEdition(showButton.dataset.show, "user");
+      getById("top").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+    }
+  });
+
+  getById("paints").addEventListener("keydown", function (event) {
+    let step = 0;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      step = 1;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      step = -1;
+    }
+    if (step === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    stopColourTour();
+
+    const nextIndex = (EDITIONS.indexOf(currentEdition) + step + EDITIONS.length) % EDITIONS.length;
+    const nextEdition = EDITIONS[nextIndex];
+    showEdition(nextEdition.id, "user");
+    document.querySelector('.paint[data-id="' + nextEdition.id + '"]').focus();
+  });
+
+  // Light follows the mouse
+  const showroom = document.querySelector(".hero");
+  const hasMouse = window.matchMedia("(pointer: fine)").matches;
+
+  if (hasMouse && !prefersReducedMotion) {
+    let targetX = 0;
+    let targetY = 0;
+    let lightX = 0;
+    let lightY = 0;
+    let frameId = 0;
+
+    showroom.addEventListener("pointermove", function (event) {
+      const box = showroom.getBoundingClientRect();
+      const pointerX = (event.clientX - box.left) / box.width - 0.5;
+      const pointerY = (event.clientY - box.top) / box.height - 0.5;
+      targetX = pointerX * 16;
+      targetY = pointerY * 12;
+      if (!frameId) {
+        frameId = requestAnimationFrame(moveLight);
+      }
+    });
+
+    showroom.addEventListener("pointerleave", function () {
+      targetX = 0;
+      targetY = 0;
+      if (!frameId) {
+        frameId = requestAnimationFrame(moveLight);
+      }
+    });
+
+    function moveLight() {
+      lightX += (targetX - lightX) * 0.08;
+      lightY += (targetY - lightY) * 0.08;
+
+      page.style.setProperty("--px", lightX.toFixed(2) + "%");
+      page.style.setProperty("--py", lightY.toFixed(2) + "%");
+      page.style.setProperty("--tilt", (lightX * -0.35).toFixed(2));
+
+      const stillMoving = Math.abs(targetX - lightX) > 0.05 || Math.abs(targetY - lightY) > 0.05;
+      frameId = stillMoving ? requestAnimationFrame(moveLight) : 0;
+    }
+  }
+
+  // Nav background on scroll
+  const navBar = document.querySelector(".nav");
+
+  function updateNavBackground() {
+    navBar.classList.toggle("solid", window.scrollY > 40);
+  }
+
+  window.addEventListener("scroll", updateNavBackground, { passive: true });
+  updateNavBackground();
+
+  // Start up
+  const requestedEditionId = new URLSearchParams(location.search).get("edition");
+  const linkNamesAnEdition = Boolean(findEdition(requestedEditionId));
+
+  showEdition(linkNamesAnEdition ? requestedEditionId : "solar", "start");
+
+  if (!linkNamesAnEdition && !prefersReducedMotion) {
+    startColourTour();
+  } else {
+    updateTourButton();
+  }
+
+  let lightsAreOn = false;
+
+  function turnLightsOn() {
+    if (lightsAreOn) {
+      return;
+    }
+    lightsAreOn = true;
+
+    requestAnimationFrame(function () {
+      page.classList.add("lit");
+      if (!prefersReducedMotion) {
+        setTimeout(function () {
+          restartAnimation(lightSweep, "go");
+          restartAnimation(glowBars, "wave");
+        }, 650);
+      }
+    });
+  }
+
+  if (carPictureA.complete) {
+    turnLightsOn();
+  } else {
+    carPictureA.addEventListener("load", turnLightsOn);
+    carPictureA.addEventListener("error", turnLightsOn);
+  }
+  setTimeout(turnLightsOn, 1200);
+
+  // Table figures count up
+  if (!prefersReducedMotion && "IntersectionObserver" in window) {
+    const rowWatcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        rowWatcher.unobserve(entry.target);
+
+        entry.target.querySelectorAll(".fig").forEach(function (figureElement, columnIndex) {
+          const delayMs = 150 + columnIndex * 90;
+          figureElement.textContent = zeroVersionOf(figureElement.dataset.to);
+          setTimeout(function () {
+            countTo(figureElement, 0, figureElement.dataset.to, TABLE_COUNT_DURATION_MS);
+          }, delayMs);
+        });
+      });
+    }, { threshold: 0.6 });
+
+    document.querySelectorAll("#rows tr").forEach(function (row) {
+      row.querySelectorAll(".fig").forEach(function (figureElement) {
+        figureElement.textContent = zeroVersionOf(figureElement.dataset.to);
+      });
+      rowWatcher.observe(row);
+    });
+  }
+
+  // Test drive form
+  const form = getById("form");
+  const nameField = getById("f-name");
+  const emailField = getById("f-email");
+  const formMessage = getById("form-msg");
+
+  function looksLikeEmail(text) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const nameIsMissing = nameField.value.trim() === "";
+    const emailIsWrong = emailField.value.trim() === "" || !looksLikeEmail(emailField.value.trim());
+
+    nameField.setAttribute("aria-invalid", nameIsMissing);
+    emailField.setAttribute("aria-invalid", emailIsWrong);
+
+    if (nameIsMissing || emailIsWrong) {
+      formMessage.classList.add("err");
+      if (nameIsMissing) {
+        formMessage.textContent = "Enter your full name.";
+        nameField.focus();
+      } else {
+        formMessage.textContent = "Enter an email address like name@example.com.";
+        emailField.focus();
+      }
+      return;
+    }
+
+    const chosenEdition = findEdition(getById("f-edition").value);
+    const editionName = chosenEdition ? chosenEdition.name : "GT-1";
+
+    formMessage.classList.remove("err");
+    formMessage.textContent =
+      "Request ready for the " + editionName + ". " +
+      "This demo site doesn't send requests yet, so nothing has been submitted.";
+
+    form.reset();
+    getById("f-edition").value = currentEdition.id;
+    nameField.removeAttribute("aria-invalid");
+    emailField.removeAttribute("aria-invalid");
+  });
+
+  // Footer year
+  getById("year").textContent = new Date().getFullYear();
 })();
