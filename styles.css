@@ -194,7 +194,7 @@ table { width: 100%; border-collapse: collapse; min-width: 760px; }
 th { text-align: left; font-size: 13px; font-weight: 500; color: var(--mute); padding: 0 16px 14px 0; border-bottom: 1px solid var(--line); }
 td { padding: 22px 16px 22px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.num { font-size: 18px; font-weight: 600; font-variation-settings: var(--semi); }
+td.num { font-size: 18px; font-weight: 600; font-variation-settings: var(--semi); font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.ed { white-space: nowrap; }
 td.ed span { display: inline-flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 650; font-variation-settings: var(--wide); }
 td.ed span::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }

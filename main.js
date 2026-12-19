@@ -27,11 +27,13 @@
     return '<button type="button" class="paint" role="radio" aria-checked="false" data-id="' + e.id + '" style="--c:' + e.hex + '">' +
       '<span class="dot" aria-hidden="true"></span>' + esc(e.name.replace("GT-1 ", "")) + '<span class="sr"> (' + esc(e.paint) + ')</span></button>';
   }).join("");
+  // Each figure: the real value for screen readers, and a visual copy that can count up
+  function num(label, v) { return '<td class="num" data-label="' + label + '"><span class="sr">' + v + '</span><span class="fig" aria-hidden="true" data-to="' + v + '">' + v + '</span></td>'; }
   $("rows").innerHTML = EDITIONS.map(function (e) {
     return '<tr data-id="' + e.id + '" style="--c:' + e.hex + '">' +
       '<td class="ed"><span>' + esc(e.name) + '</span><small>' + esc(e.paint) + '</small></td>' +
       '<td class="char">' + esc(e.character) + '</td>' +
-      '<td class="num" data-label="Power">' + e.power + '</td><td class="num" data-label="0–100 km/h">' + e.sprint + '</td><td class="num" data-label="Range">' + e.range + '</td><td class="num" data-label="From">' + e.price + '</td>' +
+      num("Power", e.power) + num("0–100 km/h", e.sprint) + num("Range", e.range) + num("From", e.price) +
       '<td class="go"><button type="button" data-show="' + e.id + '">Show in showroom<span class="sr"> (' + esc(e.name) + ')</span></button></td></tr>';
   }).join("");
   $("f-edition").innerHTML = EDITIONS.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name + ", " + e.paint) + "</option>"; }).join("") +
@@ -164,6 +166,36 @@
   var firstCar = $("car-a");
   if (firstCar.complete) lightsOn(); else { firstCar.addEventListener("load", lightsOn); firstCar.addEventListener("error", lightsOn); }
   setTimeout(lightsOn, 1200);
+
+  // ---- Table figures count up from zero as each row scrolls into view ----
+  function countUp(el, delay) {
+    var m = /^(\D*)([\d,.]+)(.*)$/.exec(el.dataset.to);
+    if (!m) return;
+    var raw = m[2].replace(/,/g, ""), end = parseFloat(raw), dp = (raw.split(".")[1] || "").length, comma = m[2].indexOf(",") > -1;
+    var fmt = function (n) { var t = n.toFixed(dp); return m[1] + (comma ? Number(t).toLocaleString("en-US") : t) + m[3]; };
+    el.textContent = fmt(0);
+    setTimeout(function () {
+      var t0 = performance.now(), dur = 1100;
+      (function step() {
+        var k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+        el.textContent = k < 1 ? fmt(end * ease) : el.dataset.to;
+        if (k < 1) requestAnimationFrame(step);
+      })();
+    }, delay);
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    var rowsSeen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        rowsSeen.unobserve(en.target);
+        Array.prototype.forEach.call(en.target.querySelectorAll(".fig"), function (f, i) { countUp(f, 150 + i * 90); });
+      });
+    }, { threshold: .6 });
+    Array.prototype.forEach.call(document.querySelectorAll("#rows tr"), function (r) {
+      Array.prototype.forEach.call(r.querySelectorAll(".fig"), function (f) { f.textContent = f.dataset.to.replace(/[\d,.]+/, function (n) { return (0).toFixed((n.split(".")[1] || "").length); }); });
+      rowsSeen.observe(r);
+    });
+  }
 
   // ---- Test drive form: checks the fields; this static site has nowhere to send it yet ----
   $("form").addEventListener("submit", function (ev) {
