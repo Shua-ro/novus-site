@@ -697,6 +697,98 @@ if (reversed == null) { reversed = false; }
 p.nominalBounds = new cjs.Rectangle(-1440,-720,2880,1440);
 
 
+(lib.SoftGlow6 = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.shape = new cjs.Shape();
+	this.shape.graphics.rf(["rgba(235,250,255,0.949)","rgba(170,230,255,0.451)","rgba(170,230,255,0)"],[0,0.451,1],0,0,0,0,0,819.2).s().p("EhagBagUglfglfAAAg1BUAAAg1AAlfglgUAlgglfA1AAAAUA1BAAAAlfAlfUAlgAlgAAAA1AUAAAA1BglgAlfUglfAlgg1BAAAUg1AAAAglgglgg");
+
+	this.timeline.addTween(cjs.Tween.get(this.shape).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(-819.2,-819.2,1638.4,1638.4);
+
+
+(lib.SoftGlow5 = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.shape = new cjs.Shape();
+	this.shape.graphics.rf(["rgba(235,250,255,0.949)","rgba(170,230,255,0.451)","rgba(170,230,255,0)"],[0,0.451,1],0,0,0,0,0,819.2).s().p("EhagBagUglfglfAAAg1BUAAAg1AAlfglgUAlgglfA1AAAAUA1BAAAAlfAlfUAlgAlgAAAA1AUAAAA1BglgAlfUglfAlgg1BAAAUg1AAAAglgglgg");
+
+	this.timeline.addTween(cjs.Tween.get(this.shape).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(-819.2,-819.2,1638.4,1638.4);
+
+
+(lib.SoftGlow4 = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.shape = new cjs.Shape();
+	this.shape.graphics.rf(["rgba(255,255,255,0.388)","rgba(255,255,255,0.149)","rgba(255,255,255,0)"],[0,0.549,1],0,0,0,0,0,819.2).s().p("EhagBagUglfglfAAAg1BUAAAg1AAlfglgUAlgglfA1AAAAUA1BAAAAlfAlfUAlgAlgAAAA1AUAAAA1BglgAlfUglfAlgg1BAAAUg1AAAAglgglgg");
+
+	this.timeline.addTween(cjs.Tween.get(this.shape).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(-819.2,-819.2,1638.4,1638.4);
+
+
+(lib.SoftGlow3 = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.shape = new cjs.Shape();
+	this.shape.graphics.rf(["rgba(255,255,255,0.631)","rgba(255,255,255,0.212)","rgba(255,255,255,0)"],[0,0.549,1],0,0,0,0,0,819.2).s().p("EhagBagUglfglfAAAg1BUAAAg1AAlfglgUAlgglfA1AAAAUA1BAAAAlfAlfUAlgAlgAAAA1AUAAAA1BglgAlfUglfAlgg1BAAAUg1AAAAglgglgg");
+
+	this.timeline.addTween(cjs.Tween.get(this.shape).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(-819.2,-819.2,1638.4,1638.4);
+
+
 (lib.ReflectionPink = function(mode,startPosition,loop,reversed) {
 if (loop == null) { loop = true; }
 if (reversed == null) { reversed = false; }
@@ -806,34 +898,6 @@ if (reversed == null) { reversed = false; }
 
 }).prototype = p = new cjs.MovieClip();
 p.nominalBounds = new cjs.Rectangle(-325.7,-393,651.4,786);
-
-
-(lib.IntroHeadlights = function(mode,startPosition,loop,reversed) {
-if (loop == null) { loop = true; }
-if (reversed == null) { reversed = false; }
-	var props = new Object();
-	props.mode = mode;
-	props.startPosition = startPosition;
-	props.labels = {};
-	props.loop = loop;
-	props.reversed = reversed;
-	cjs.MovieClip.apply(this,[props]);
-
-	// Layer_1
-	this.shape = new cjs.Shape();
-	this.shape.graphics.rf(["rgba(235,250,255,0.949)","rgba(170,230,255,0.451)","rgba(170,230,255,0)"],[0,0.451,1],0,0,0,0,0,101).s().p("ArKCwQknhIAAhoQAAhmEnhKQEphJGhAAQGiAAEoBJQEoBKAABmQAABokoBIQkoBKmiAAQmhAAkphKg");
-	this.shape.setTransform(1322,714);
-
-	this.shape_1 = new cjs.Shape();
-	this.shape_1.graphics.rf(["rgba(235,250,255,0.949)","rgba(170,230,255,0.451)","rgba(170,230,255,0)"],[0,0.451,1],0,0,0,0,0,130).s().p("AuWCwQl9hIAAhoQAAhnF9hJQF8hJIaAAQIaAAF9BJQF9BJAABnQAABol9BIQl9BKoaAAQoaAAl8hKg");
-	this.shape_1.setTransform(1875,739);
-
-	this.timeline.addTween(cjs.Tween.get({}).to({state:[{t:this.shape_1},{t:this.shape}]}).wait(1));
-
-	this._renderFirstFrame();
-
-}).prototype = p = new cjs.MovieClip();
-p.nominalBounds = new cjs.Rectangle(1221,689,784,75);
 
 
 (lib.CTARing = function(mode,startPosition,loop,reversed) {
@@ -972,34 +1036,6 @@ if (reversed == null) { reversed = false; }
 p.nominalBounds = new cjs.Rectangle(0,0,2880,1440);
 
 
-(lib.CarColourGlow = function(mode,startPosition,loop,reversed) {
-if (loop == null) { loop = true; }
-if (reversed == null) { reversed = false; }
-	var props = new Object();
-	props.mode = mode;
-	props.startPosition = startPosition;
-	props.labels = {};
-	props.loop = loop;
-	props.reversed = reversed;
-	cjs.MovieClip.apply(this,[props]);
-
-	// Layer_1
-	this.shape = new cjs.Shape();
-	this.shape.graphics.rf(["rgba(255,255,255,0.388)","rgba(255,255,255,0.149)","rgba(255,255,255,0)"],[0,0.549,1],0,0,0,0,0,893).s().p("EhipBGDUgo4gdBAAAgpCUAAAgpBAo4gdBUAo3gdBA5yAAAUA5zAAAAo3AdBUAo4AdBAAAApBUAAAApCgo4AdBUgo3AdBg5zAAAUg5yAAAgo3gdBg");
-	this.shape.setTransform(1987,662);
-
-	this.shape_1 = new cjs.Shape();
-	this.shape_1.graphics.rf(["rgba(255,255,255,0.631)","rgba(255,255,255,0.212)","rgba(255,255,255,0)"],[0,0.549,1],0,0,0,0,0,806).s().p("EhZCAUqUgk5gIkAAAgMGUAAAgMGAk5gIkUAk4gIjA0KAAAUA0KAAAAk5AIjUAk5AIkAAAAMGUAAAAMGgk5AIkUgk5AIkg0KAAAUg0KAAAgk4gIkg");
-	this.shape_1.setTransform(1958,1051);
-
-	this.timeline.addTween(cjs.Tween.get({}).to({state:[{t:this.shape_1},{t:this.shape}]}).wait(1));
-
-	this._renderFirstFrame();
-
-}).prototype = p = new cjs.MovieClip();
-p.nominalBounds = new cjs.Rectangle(1094,28,1786,1268);
-
-
 (lib.CarBlue = function(mode,startPosition,loop,reversed) {
 if (loop == null) { loop = true; }
 if (reversed == null) { reversed = false; }
@@ -1111,6 +1147,58 @@ if (reversed == null) { reversed = false; }
 	this._renderFirstFrame();
 
 }).prototype = getMCSymbolPrototype(lib.Car1, new cjs.Rectangle(0,0,2880,1440), null);
+
+
+(lib.IntroHeadlights = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.instance = new lib.SoftGlow6("synched",0);
+	this.instance.setTransform(1322.1,714.1,0.1232,0.0305,0,0,0,1.6,3.3);
+
+	this.instance_1 = new lib.SoftGlow5("synched",0);
+	this.instance_1.setTransform(1874.95,739.05,0.1586,0.0305,0,0,0,0.3,1.7);
+
+	this.timeline.addTween(cjs.Tween.get({}).to({state:[{t:this.instance_1},{t:this.instance}]}).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(1221,689,783.9000000000001,75);
+
+
+(lib.CarColourGlow = function(mode,startPosition,loop,reversed) {
+if (loop == null) { loop = true; }
+if (reversed == null) { reversed = false; }
+	var props = new Object();
+	props.mode = mode;
+	props.startPosition = startPosition;
+	props.labels = {};
+	props.loop = loop;
+	props.reversed = reversed;
+	cjs.MovieClip.apply(this,[props]);
+
+	// Layer_1
+	this.instance = new lib.SoftGlow4("synched",0);
+	this.instance.setTransform(1986.9,662.1,1.09,0.7739,0,0,0,0,0.2);
+
+	this.instance_1 = new lib.SoftGlow3("synched",0);
+	this.instance_1.setTransform(1957.9,1051.05,0.9838,0.2282,0,0,0,0,0.5);
+
+	this.timeline.addTween(cjs.Tween.get({}).to({state:[{t:this.instance_1},{t:this.instance}]}).wait(1));
+
+	this._renderFirstFrame();
+
+}).prototype = p = new cjs.MovieClip();
+p.nominalBounds = new cjs.Rectangle(1094,28,1785.8000000000002,1268);
 
 
 // stage content:
