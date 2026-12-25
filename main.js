@@ -399,7 +399,7 @@
     if (showButton) {
       stopColourTour();
       showEdition(showButton.dataset.show, "user");
-      getById("top").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      getById("showroom").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
     }
   });
 

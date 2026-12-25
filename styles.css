@@ -217,6 +217,21 @@ p {
   border-color: var(--text);
 }
 
+/* Animated banner */
+.animated-banner {
+  padding-top: 76px;
+  background: #05080b;
+}
+
+.animated-banner iframe {
+  display: block;
+  width: 100%;
+  max-width: calc((100svh - 76px) * 2);
+  aspect-ratio: 2 / 1;
+  margin-inline: auto;
+  border: 0;
+}
+
 /* Hero */
 .hero {
   position: relative;
@@ -1109,10 +1124,14 @@ form .btn {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      view-timeline: --showroom block;
+    }
+
     .car-wrap {
       animation: drive-off linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 90svh;
+      animation-timeline: --showroom;
+      animation-range: exit 0% exit 90%;
     }
 
     @keyframes drive-off {
@@ -1124,8 +1143,8 @@ form .btn {
 
     .hero-copy > * {
       animation: lift-off linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 70svh;
+      animation-timeline: --showroom;
+      animation-range: exit 0% exit 70%;
     }
 
     @keyframes lift-off {
