@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://shua-ro.github.io/novus-site/assets/car-gold.webp">
 <meta name="theme-color" content="#060b0b">
 <link rel="icon" type="image/png" href="assets/novus-icon.png">
+<link rel="preload" as="image" href="assets/car-gold.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
@@ -23,40 +24,47 @@
   <nav aria-label="Main">
     <a href="#editions">Editions</a>
     <a href="#details">Details</a>
+    <a href="#in-motion">In motion</a>
   </nav>
   <a href="#test-drive" class="nav-cta">Book a test drive</a>
 </header>
 
 <main id="main">
-  <!-- Adobe Animate banner (HTML5 Canvas export) -->
-  <section class="animated-banner" id="top" aria-label="Animated banner">
-    <h1 class="sr">NOVUS GT-1. Drive the future.</h1>
-    <iframe src="animation/Novus_canvas.html" title="NOVUS GT-1 interactive animated banner"></iframe>
+  <section class="hero" id="top" aria-label="The GT-1 in the showroom">
+    <div class="room" aria-hidden="true"></div>
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+    <figure class="car-wrap">
+      <img class="car is-on" id="car-a" src="assets/car-gold.webp" alt="The NOVUS GT-1 Solar in gold" width="1340" height="685" fetchpriority="high">
+      <img class="car" id="car-b" src="assets/car-gold.webp" alt="" width="1340" height="685">
+      <span class="sweep" id="sweep" aria-hidden="true"></span>
+    </figure>
+
+    <div class="hero-copy">
+      <h1>Drive the future.</h1>
+      <p>The GT-1 comes in five editions, each with its own paint and tuning. Choose one to see it under the lights.</p>
+      <div class="actions">
+        <a href="#test-drive" class="btn">Book a test drive</a>
+        <a href="#editions" class="link">Compare editions</a>
+      </div>
+    </div>
+
+    <div class="picker">
+      <div class="paints" role="radiogroup" aria-label="Edition" id="paints"></div>
+      <dl class="now" aria-live="polite">
+        <div class="now-name"><dt>Edition</dt><dd id="now-name">GT-1 Solar</dd></div>
+        <div><dt>Power</dt><dd id="now-power">620 hp</dd></div>
+        <div><dt>0–100 km/h</dt><dd id="now-sprint">3.1 s</dd></div>
+        <div><dt>Range</dt><dd id="now-range">540 km</dd></div>
+      </dl>
+      <button type="button" class="autoplay" id="autoplay" aria-pressed="false">Pause colour tour</button>
+    </div>
   </section>
 
   <section class="editions" id="editions" aria-labelledby="ed-title">
     <div class="wrap">
-      <h2 id="ed-title">Choose your edition</h2>
+      <h2 id="ed-title">Compare the editions</h2>
       <p class="intro">Every GT-1 shares the same carbon tub and twin electric motors. The editions differ in paint, tuning and standard equipment.</p>
-
-      <div class="viewer" id="showroom">
-        <figure class="car-wrap">
-          <img class="car is-on" id="car-a" src="assets/car-gold.webp" alt="The NOVUS GT-1 Solar in gold" width="1340" height="685">
-          <img class="car" id="car-b" src="assets/car-gold.webp" alt="" width="1340" height="685">
-          <span class="sweep" id="sweep" aria-hidden="true"></span>
-        </figure>
-        <div class="picker">
-          <h3 id="now-name" aria-live="polite">GT-1 Solar</h3>
-          <dl class="now">
-            <div><dt>Power</dt><dd id="now-power">620 hp</dd></div>
-            <div><dt>0–100 km/h</dt><dd id="now-sprint">3.1 s</dd></div>
-            <div><dt>Range</dt><dd id="now-range">540 km</dd></div>
-          </dl>
-          <div class="paints" role="radiogroup" aria-label="Edition" id="paints"></div>
-          <button type="button" class="autoplay" id="autoplay" aria-pressed="false">Pause colour tour</button>
-        </div>
-      </div>
-
       <div class="table-scroll">
         <table>
           <thead>
@@ -81,25 +89,36 @@
     <div class="wrap">
       <h2 id="dt-title">What every GT-1 shares</h2>
       <div class="detail">
-        <img src="assets/detail-light.webp" alt="Close-up of the GT-1's slim LED headlight" width="720" height="300" loading="lazy">
+        <img src="assets/detail-light.webp" alt="Close-up of the GT-1's slim LED headlight" width="720" height="300">
         <div>
           <h3>Light that reads the road</h3>
           <p>Matrix LED headlights shape the high beam around oncoming traffic, so you can leave them on full on unlit roads without dazzling anyone.</p>
         </div>
       </div>
       <div class="detail">
-        <img src="assets/detail-bonnet.webp" alt="Close-up of the bonnet vents and NOVUS badge" width="960" height="400" loading="lazy">
+        <img src="assets/detail-bonnet.webp" alt="Close-up of the bonnet vents and NOVUS badge" width="960" height="400">
         <div>
           <h3>Air goes through, not around</h3>
           <p>The bonnet vents pull hot air out of the front radiators and press the nose down at speed. Nothing on the body is there for looks alone.</p>
         </div>
       </div>
       <div class="detail">
-        <img src="assets/detail-wheel.webp" alt="Close-up of the forged wheel and carbon-ceramic brake" width="500" height="740" loading="lazy">
+        <img src="assets/detail-wheel.webp" alt="Close-up of the forged wheel and carbon-ceramic brake" width="500" height="740">
         <div>
           <h3>Brakes that give energy back</h3>
           <p>Carbon-ceramic discs come standard. Most everyday braking is done by the motors, which recover energy into the battery before the discs are needed.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adobe Animate banner (HTML5 Canvas export) -->
+  <section class="motion" id="in-motion" aria-labelledby="mo-title">
+    <div class="wrap">
+      <h2 id="mo-title">See it in motion</h2>
+      <p class="intro">Watch the GT-1 change colour under the lights, then use the buttons to explore the lineup or send an inquiry.</p>
+      <div class="animated-banner">
+        <iframe src="animation/Novus_canvas.html" title="NOVUS GT-1 interactive animated banner" loading="lazy"></iframe>
       </div>
     </div>
   </section>

@@ -192,7 +192,7 @@
         tableNumberCell("From", edition.price) +
         '<td class="go">' +
           '<button type="button" data-show="' + edition.id + '">' +
-            'View this car<span class="sr"> (' + escapeHtml(edition.name) + ")</span>" +
+            'Show in showroom<span class="sr"> (' + escapeHtml(edition.name) + ")</span>" +
           "</button>" +
         "</td>" +
       "</tr>"
@@ -214,11 +214,12 @@
   const carPictureA = getById("car-a");
   const carPictureB = getById("car-b");
   const lightSweep = getById("sweep");
+  const glowBars = document.querySelector(".bars");
 
   let currentEdition = null;
   let visibleCarPicture = carPictureA;
 
-  function showEdition(editionId, reason) {
+  function showEdition(editionId) {
     const edition = findEdition(editionId) || EDITIONS[0];
     if (edition === currentEdition) {
       return;
@@ -252,6 +253,7 @@
     lightSweep.style.setProperty("--car", "url(" + carImagePath(edition) + ")");
     if (!isFirstEdition && !prefersReducedMotion) {
       restartAnimation(lightSweep, "go");
+      restartAnimation(glowBars, "wave");
     }
 
     getById("now-name").textContent = edition.name;
@@ -269,12 +271,6 @@
       row.classList.toggle("on", row.dataset.id === edition.id);
     });
     getById("f-edition").value = edition.id;
-
-    if (reason === "user") {
-      try {
-        history.replaceState(null, "", "?edition=" + edition.id + location.hash);
-      } catch (error) {}
-    }
 
     if (colourTour.isOn) {
       restartColourTour();
@@ -348,7 +344,7 @@
 
   function showNextEdition() {
     const nextIndex = (EDITIONS.indexOf(currentEdition) + 1) % EDITIONS.length;
-    showEdition(EDITIONS[nextIndex].id, "tour");
+    showEdition(EDITIONS[nextIndex].id);
   }
 
   function updateTourButton() {
@@ -373,7 +369,7 @@
         continueColourTour();
       }
     }, { threshold: 0.35 });
-    showroomWatcher.observe(document.querySelector(".viewer"));
+    showroomWatcher.observe(document.querySelector(".hero"));
   }
 
   document.addEventListener("visibilitychange", function () {
@@ -389,15 +385,15 @@
     const paintButton = event.target.closest(".paint");
     if (paintButton) {
       stopColourTour();
-      showEdition(paintButton.dataset.id, "user");
+      showEdition(paintButton.dataset.id);
       return;
     }
 
     const showButton = event.target.closest("[data-show]");
     if (showButton) {
       stopColourTour();
-      showEdition(showButton.dataset.show, "user");
-      getById("showroom").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      showEdition(showButton.dataset.show);
+      getById("top").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
     }
   });
 
@@ -417,12 +413,12 @@
 
     const nextIndex = (EDITIONS.indexOf(currentEdition) + step + EDITIONS.length) % EDITIONS.length;
     const nextEdition = EDITIONS[nextIndex];
-    showEdition(nextEdition.id, "user");
+    showEdition(nextEdition.id);
     document.querySelector('.paint[data-id="' + nextEdition.id + '"]').focus();
   });
 
   // Light follows the mouse
-  const showroom = document.querySelector(".viewer");
+  const showroom = document.querySelector(".hero");
   const hasMouse = window.matchMedia("(pointer: fine)").matches;
 
   if (hasMouse && !prefersReducedMotion) {
@@ -466,12 +462,9 @@
 
   // Nav background on scroll
   const navBar = document.querySelector(".nav");
-  const bannerFrame = document.querySelector(".animated-banner iframe");
 
   function updateNavBackground() {
     navBar.classList.toggle("solid", window.scrollY > 40);
-    // The banner has its own logo, so the nav logo waits until that one scrolls away
-    navBar.classList.toggle("show-brand", window.scrollY > bannerFrame.offsetHeight * 0.13);
   }
 
   window.addEventListener("scroll", updateNavBackground, { passive: true });
@@ -481,7 +474,12 @@
   const requestedEditionId = new URLSearchParams(location.search).get("edition");
   const linkNamesAnEdition = Boolean(findEdition(requestedEditionId));
 
-  showEdition(linkNamesAnEdition ? requestedEditionId : "solar", "start");
+  // Clear anything after "?" so the banner's links scroll this page instead of reloading it
+  if (location.search) {
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  showEdition(linkNamesAnEdition ? requestedEditionId : "solar");
 
   if (!linkNamesAnEdition && !prefersReducedMotion) {
     startColourTour();
@@ -502,6 +500,7 @@
       if (!prefersReducedMotion) {
         setTimeout(function () {
           restartAnimation(lightSweep, "go");
+          restartAnimation(glowBars, "wave");
         }, 650);
       }
     });
