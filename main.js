@@ -192,7 +192,7 @@
         tableNumberCell("From", edition.price) +
         '<td class="go">' +
           '<button type="button" data-show="' + edition.id + '">' +
-            'Show in showroom<span class="sr"> (' + escapeHtml(edition.name) + ")</span>" +
+            'View this car<span class="sr"> (' + escapeHtml(edition.name) + ")</span>" +
           "</button>" +
         "</td>" +
       "</tr>"
@@ -214,7 +214,6 @@
   const carPictureA = getById("car-a");
   const carPictureB = getById("car-b");
   const lightSweep = getById("sweep");
-  const glowBars = document.querySelector(".bars");
 
   let currentEdition = null;
   let visibleCarPicture = carPictureA;
@@ -253,7 +252,6 @@
     lightSweep.style.setProperty("--car", "url(" + carImagePath(edition) + ")");
     if (!isFirstEdition && !prefersReducedMotion) {
       restartAnimation(lightSweep, "go");
-      restartAnimation(glowBars, "wave");
     }
 
     getById("now-name").textContent = edition.name;
@@ -375,7 +373,7 @@
         continueColourTour();
       }
     }, { threshold: 0.35 });
-    showroomWatcher.observe(document.querySelector(".hero"));
+    showroomWatcher.observe(document.querySelector(".viewer"));
   }
 
   document.addEventListener("visibilitychange", function () {
@@ -424,7 +422,7 @@
   });
 
   // Light follows the mouse
-  const showroom = document.querySelector(".hero");
+  const showroom = document.querySelector(".viewer");
   const hasMouse = window.matchMedia("(pointer: fine)").matches;
 
   if (hasMouse && !prefersReducedMotion) {
@@ -468,9 +466,12 @@
 
   // Nav background on scroll
   const navBar = document.querySelector(".nav");
+  const bannerFrame = document.querySelector(".animated-banner iframe");
 
   function updateNavBackground() {
     navBar.classList.toggle("solid", window.scrollY > 40);
+    // The banner has its own logo, so the nav logo waits until that one scrolls away
+    navBar.classList.toggle("show-brand", window.scrollY > bannerFrame.offsetHeight * 0.13);
   }
 
   window.addEventListener("scroll", updateNavBackground, { passive: true });
@@ -501,7 +502,6 @@
       if (!prefersReducedMotion) {
         setTimeout(function () {
           restartAnimation(lightSweep, "go");
-          restartAnimation(glowBars, "wave");
         }, 650);
       }
     });

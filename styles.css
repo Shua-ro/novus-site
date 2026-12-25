@@ -232,57 +232,27 @@ p {
   border: 0;
 }
 
-/* Hero */
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: max(100svh, 680px);
+/* Edition viewer */
+.viewer {
   display: grid;
-  grid-template-rows: 1fr auto auto;
-  padding: 96px clamp(20px, 5vw, 64px) 0;
-}
-
-.room {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(32px, 4vw, 52px);
+  padding: clamp(20px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
   background:
-    radial-gradient(80% 70% at 60% 45%, color-mix(in srgb, var(--paint) 9%, transparent), transparent 75%),
-    linear-gradient(180deg, #050909 0%, #071010 60%, #050909 100%);
+    radial-gradient(60% 90% at 30% 55%, color-mix(in srgb, var(--paint) 16%, transparent), transparent),
+    var(--raised);
 }
 
 .car-wrap {
-  position: absolute;
-  z-index: -1;
+  position: relative;
   margin: 0;
-  width: min(57vw, 1120px);
+  width: 100%;
   aspect-ratio: 1340 / 685;
-  right: 3vw;
-  top: 50%;
-  translate: 0 -56%;
-}
-
-.car-wrap::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: -45% -30% -25%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--paint) 30%, transparent), color-mix(in srgb, var(--paint) 8%, transparent) 60%, transparent);
-  translate: var(--px, 0%) var(--py, 0%);
-  pointer-events: none;
-}
-
-.car-wrap::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: 4%;
-  right: 4%;
-  top: 72%;
-  height: 34%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--paint) 38%, transparent), transparent);
-  pointer-events: none;
 }
 
 .car {
@@ -329,124 +299,29 @@ p {
   }
 }
 
-.bars {
-  position: absolute;
-  top: 104px;
-  right: clamp(20px, 5vw, 64px);
-  display: flex;
-  gap: 8px;
-}
-
-.bars i {
-  width: clamp(28px, 3.2vw, 52px);
-  height: 10px;
-  border-radius: 2px;
-  transform: skewX(-30deg);
-  background: linear-gradient(100deg, #2f7cf0, var(--signal));
-  opacity: .85;
-}
-
-.bars.wave i {
-  animation: charge .9s var(--ease-out) both;
-}
-
-.bars.wave i:nth-child(2) {
-  animation-delay: .07s;
-}
-
-.bars.wave i:nth-child(3) {
-  animation-delay: .14s;
-}
-
-.bars.wave i:nth-child(4) {
-  animation-delay: .21s;
-}
-
-.bars.wave i:nth-child(5) {
-  animation-delay: .28s;
-}
-
-.bars.wave i:nth-child(6) {
-  animation-delay: .35s;
-}
-
-@keyframes charge {
-  0% {
-    opacity: .15;
-  }
-
-  30% {
-    opacity: 1;
-    filter: brightness(1.6);
-    box-shadow: 0 0 16px rgb(94 235 211 / .6);
-  }
-
-  100% {
-    opacity: .85;
-  }
-}
-
-.hero-copy {
-  grid-row: 2;
-  align-self: end;
-  max-width: 34rem;
-  padding-bottom: clamp(28px, 4vh, 48px);
-}
-
-.hero h1 {
-  font-size: clamp(46px, 6vw, 100px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: .92;
-  max-width: 7.2em;
-}
-
-.hero-copy p {
-  margin-top: 22px;
-  max-width: 24em;
-  color: #b9c7c4;
-  font-size: 18px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 28px;
-  margin-top: 30px;
-}
-
 /* Paint picker */
-.picker {
-  grid-row: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 40px;
-  border-top: 1px solid rgb(255 255 255 / .09);
-  padding: 18px 0 22px;
-  margin-inline: calc(-1 * clamp(20px, 5vw, 64px));
-  padding-inline: clamp(20px, 5vw, 64px);
-  background: linear-gradient(180deg, rgb(4 8 8 / 0), rgb(4 8 8 / .7));
+.picker h3 {
+  font-size: clamp(24px, 2.4vw, 32px);
 }
 
 .paints {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  margin: 24px 0 8px -9px;
 }
 
 .paint {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
-  padding: 0 14px;
+  padding: 0 9px;
   border: 0;
   background: none;
   cursor: pointer;
   color: var(--mute);
-  font: 500 15px/1 Archivo, sans-serif;
+  font: 500 14px/1 Archivo, sans-serif;
   font-variation-settings: var(--semi);
   transition: color .2s;
 }
@@ -476,8 +351,8 @@ p {
 .paint::after {
   content: "";
   position: absolute;
-  left: 14px;
-  right: 14px;
+  left: 9px;
+  right: 9px;
   bottom: 4px;
   height: 2px;
   border-radius: 2px;
@@ -511,7 +386,7 @@ p {
 .now {
   display: flex;
   gap: 32px;
-  margin: 0 0 0 auto;
+  margin: 20px 0 0;
 }
 
 .now dt {
@@ -545,59 +420,21 @@ p {
   color: var(--text);
 }
 
-/* Page load intro */
-.js .hero .room {
+/* The banner has its own logo, so hide this one until that scrolls away */
+.js .brand {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s, visibility .3s;
 }
 
-.js .hero .car {
-  filter: brightness(.06);
-}
-
-.js .hero-copy,
-.js .picker,
-.js .nav,
-.js .bars {
-  opacity: 0;
-}
-
-.js .hero-copy {
-  transform: translateY(14px);
-}
-
-.lit .hero .room {
+.js .show-brand .brand {
   opacity: 1;
-  transition: opacity 1.4s ease .1s;
-}
-
-.lit .hero .car {
-  filter: brightness(1);
-  transition:
-    opacity .9s cubic-bezier(.4, 0, .2, 1),
-    transform 1.1s var(--ease-out),
-    filter 1.3s var(--ease-out) .25s;
-}
-
-.lit .hero-copy {
-  opacity: 1;
-  transform: none;
-  transition: opacity .8s ease .95s, transform 1s var(--ease-out) .95s;
-}
-
-.lit .picker,
-.lit .bars {
-  opacity: 1;
-  transition: opacity .8s ease 1.25s;
-}
-
-.lit .nav {
-  opacity: 1;
-  transition: opacity .8s ease .5s, background-color .3s, border-color .3s;
+  visibility: visible;
 }
 
 /* Editions table */
 .editions {
-  padding: clamp(80px, 11vw, 150px) 0 clamp(60px, 8vw, 110px);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(60px, 8vw, 110px);
 }
 
 h2 {
@@ -890,51 +727,11 @@ form .btn {
 }
 
 /* Smaller screens */
-@media (max-width: 1100px) {
-  .now .now-name {
-    display: none;
-  }
-
-  .picker {
-    gap: 8px 28px;
-  }
-}
-
-@media (max-width: 1023px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto;
-    padding-top: 88px;
-    min-height: 100svh;
-  }
-
-  .car-wrap {
-    position: relative;
-    grid-row: 1;
-    align-self: center;
-    justify-self: center;
-    right: auto;
-    top: auto;
-    translate: none;
-    width: min(100%, 760px, calc((100svh - 500px) * 1.96));
-    min-width: min(100%, 480px);
-    margin: 1vh 0 0;
-  }
-
-  .bars {
-    top: 92px;
-  }
-
-  .hero-copy {
-    max-width: 40rem;
-  }
-
-  .now .now-name {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
+  .viewer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nav nav {
     display: none;
   }
@@ -973,18 +770,11 @@ form .btn {
     font-size: 14px;
   }
 
-  .bars {
-    display: none;
-  }
-
-  .hero-copy p {
-    font-size: 17px;
-  }
-
   .paints {
     width: 100%;
     justify-content: space-between;
     gap: 0;
+    margin-inline: 0;
   }
 
   .paint {
@@ -1002,7 +792,6 @@ form .btn {
 
   .now {
     width: 100%;
-    margin: 0;
     justify-content: space-between;
     gap: 12px;
   }
@@ -1105,55 +894,10 @@ form .btn {
     transition: rotate .6s var(--ease-out);
     transform-style: preserve-3d;
   }
-
-  .hero {
-    perspective: 1600px;
-  }
-
-  .car-wrap::after {
-    animation: breathe 5s ease-in-out infinite;
-  }
-
-  @keyframes breathe {
-    50% {
-      opacity: .7;
-      scale: .96 1;
-    }
-  }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hero {
-      view-timeline: --showroom block;
-    }
-
-    .car-wrap {
-      animation: drive-off linear both;
-      animation-timeline: --showroom;
-      animation-range: exit 0% exit 90%;
-    }
-
-    @keyframes drive-off {
-      to {
-        transform: translateX(-14vw) scale(1.08);
-        opacity: .15;
-      }
-    }
-
-    .hero-copy > * {
-      animation: lift-off linear both;
-      animation-timeline: --showroom;
-      animation-range: exit 0% exit 70%;
-    }
-
-    @keyframes lift-off {
-      to {
-        transform: translateY(-60px);
-        opacity: 0;
-      }
-    }
-
     .editions h2,
     .details h2,
     .drive h2 {
@@ -1229,19 +973,6 @@ form .btn {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .js .hero .room,
-  .js .hero-copy,
-  .js .picker,
-  .js .nav,
-  .js .bars {
-    opacity: 1;
-    transform: none;
-  }
-
-  .js .hero .car {
-    filter: none;
   }
 
   html {
